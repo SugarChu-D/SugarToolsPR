@@ -1,4 +1,5 @@
 use crate::SearchError;
+use crate::good_dates::build_good_dates;
 use std::collections::HashSet;
 use std::thread;
 
@@ -8,7 +9,7 @@ use rng_core::lcg::nature::Nature;
 use rng_core::lcg::wild_poke::WildPoke;
 use rng_core::lcg::{Lcg, OffsetType};
 use rng_core::models::DSConfig;
-use rng_core::models::game_date::{GameDate, build_autumn_and_winter};
+use rng_core::models::game_date::GameDate;
 use rng_gpu::context::GpuContext;
 use rng_gpu::helpers::{GpuInputParams, run_result_base_seedhigh_by_dates_multi_iv};
 use rng_gpu::input_layout::GpuIvConfig;
@@ -69,7 +70,7 @@ pub async fn white2_snivy_search(
     mode: BW2Mode,
     workgroup_size: WorkgroupSize,
 ) -> Result<Vec<W2SnivySearchResult>, SearchError> {
-    let dates = build_autumn_and_winter();
+    let dates = build_good_dates()?;
     snivy_search_by_dates(
         config,
         &dates,
@@ -93,7 +94,7 @@ async fn snivy_search_by_dates(
     let mut seen_seed0: HashSet<u64> = HashSet::new();
     let mut pending_cpu: Option<thread::JoinHandle<Vec<W2SnivySearchResult>>> = None;
 
-    let (iv_min, iv_max): ([u32; 6], [u32; 6]) = ([31, 31, 31, 31, 31, 25], [31; 6]);
+    let (iv_min, iv_max): ([u32; 6], [u32; 6]) = ([31, 31, 31, 31, 31, 28], [31; 6]);
 
     let nat = Nature::new(3);
 

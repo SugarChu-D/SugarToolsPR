@@ -1,4 +1,5 @@
 use crate::SearchError;
+use crate::good_dates::build_good_dates;
 use rng_core::lcg::OffsetType;
 use rng_core::lcg::cloud_impl::find_cloud_exists_advances;
 use rng_core::lcg::cloud_impl::find_cloud_poke_advances;
@@ -8,34 +9,6 @@ use rng_core::result_base::ResultBase;
 use rng_gpu::context::GpuContext;
 use rng_gpu::helpers::{GpuInputParams, run_result_base_seedhigh_by_dates};
 use rng_gpu::workgroup_size::WorkgroupSize;
-
-static GOOD_DATES: &[&[u32]] = &[
-    &[], // 0月 存在しないため空白
-    &[
-        1, 2, 6, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 22, 23, 24, 25, 26, 30, 31,
-    ], // 1月
-    &[], // 2月
-    &[
-        1, 2, 3, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 22, 23, 24, 25, 26, 27, 30, 31,
-    ], // 3月
-    &[6, 7, 8, 12, 15, 16, 17, 23, 24, 26, 27, 29], // 4月
-    &[
-        1, 2, 6, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 22, 23, 24, 25, 26, 30, 31,
-    ], // 5月
-    &[], // 6月
-    &[
-        1, 2, 3, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 22, 23, 24, 25, 26, 27, 30, 31,
-    ], // 7月
-    &[4, 6, 7, 12, 13, 15, 16, 17, 20, 23, 24, 26, 27, 29], // 8月
-    &[
-        1, 2, 6, 7, 8, 9, 10, 14, 15, 16, 17, 18, 19, 22, 23, 24, 25, 26, 30,
-    ], // 9月
-    &[], // 10月
-    &[
-        1, 2, 3, 6, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 22, 23, 24, 25, 26, 27, 30,
-    ], // 11月
-    &[4, 6, 7, 10, 12, 13, 15, 16, 17, 19, 20, 23, 24, 26, 27, 29], // 12月
-];
 
 #[derive(Debug, Clone)]
 pub struct DrilburSearchResult {
@@ -69,39 +42,13 @@ pub async fn drilbur_search(
 
     let params = GpuInputParams::new(ds_config, [0, 23], [0, 59], [5, 6], 2, iv_min, iv_max);
 
-    let mut dates = Vec::with_capacity(batch_size);
-    for year in 0..=99u8 {
-        for month in 1..=12u8 {
-            if month % 4 == 2 {
-                continue; // 夏月は対象外
-            }
-            for day in GOOD_DATES[month as usize] {
-                dates.push(rng_core::models::game_date::GameDate::try_new(
-                    year, month, *day as u8,
-                )?);
-                if dates.len() >= batch_size {
-                    collect_gpu_results(
-                        &ctx,
-                        ds_config,
-                        &params,
-                        &dates,
-                        &mut results,
-                        &mut seen_seed0,
-                        batch_size,
-                    )
-                    .await?;
-                    dates.clear();
-                }
-            }
-        }
-    }
-
-    if !dates.is_empty() {
+    let dates = build_good_dates()?;
+    for date_batch in dates.chunks(batch_size) {
         collect_gpu_results(
             &ctx,
             ds_config,
             &params,
-            &dates,
+            date_batch,
             &mut results,
             &mut seen_seed0,
             batch_size,
