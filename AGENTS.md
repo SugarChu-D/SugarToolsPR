@@ -6,7 +6,7 @@
 | --- | --- |
 | Terra（既定の親） | `gpt-6.1-terra` |
 | Sol | `gpt-6.2-sol` |
-| Astra | `gpt-6.2-astra` |
+| Astra | `gpt-6.3-astra` |
 
 ## モデルの振り分け
 
