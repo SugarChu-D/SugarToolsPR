@@ -65,12 +65,18 @@ fn tepig_iv_check(ivs: [u8; 6]) -> bool {
 
 const BATCH_DATES: usize = 512;
 
+fn build_snivy_dates() -> Result<Vec<GameDate>, SearchError> {
+    let mut dates = build_good_dates()?;
+    dates.retain(|date| date.month() % 4 != 1);
+    Ok(dates)
+}
+
 pub async fn white2_snivy_search(
     config: DSConfig,
     mode: BW2Mode,
     workgroup_size: WorkgroupSize,
 ) -> Result<Vec<W2SnivySearchResult>, SearchError> {
-    let dates = build_good_dates()?;
+    let dates = build_snivy_dates()?;
     snivy_search_by_dates(
         config,
         &dates,
@@ -371,10 +377,26 @@ impl W2SnivySearchResult {
 
 #[cfg(test)]
 mod tests {
+    use rng_core::models::game_date::build_autumn_and_winter;
     use rng_gpu::workgroup_size::WorkgroupSize::W256;
 
     use super::*;
     use std::time::Instant;
+
+    #[test]
+    fn snivy_dates_are_good_dates_in_autumn_and_winter() {
+        let autumn_and_winter: HashSet<_> = build_autumn_and_winter()
+            .iter()
+            .map(GameDate::get_date8_format)
+            .collect();
+        let expected: Vec<_> = build_good_dates()
+            .unwrap()
+            .into_iter()
+            .filter(|date| autumn_and_winter.contains(&date.get_date8_format()))
+            .collect();
+
+        assert_eq!(build_snivy_dates().unwrap(), expected);
+    }
 
     #[test]
     #[ignore]

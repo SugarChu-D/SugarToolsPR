@@ -1,4 +1,4 @@
-use crate::SearchError;
+﻿use crate::SearchError;
 use std::collections::HashSet;
 use std::thread;
 
@@ -142,7 +142,7 @@ async fn tepig_search_by_dates(
 
     let (iv_min, iv_max): ([u32; 6], [u32; 6]) = match nat.id() {
         4 => ([27, 29, 29, 29, 0, 25], [31, 31, 31, 31, 31, 25]), // Naughty
-        19 => ([28, 29, 30, 30, 0, 30], [31, 31, 31, 31, 31, 31]), // Rash
+        19 => ([27, 29, 29, 30, 0, 26], [31, 31, 31, 31, 31, 31]), // Rash
         any => return Err(SearchError::UnsupportedNature(any)),
     };
 

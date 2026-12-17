@@ -30,9 +30,9 @@ const GOOD_DATES: [&[u8]; 13] = [
 
 pub(crate) fn build_good_dates() -> Result<Vec<GameDate>, DateTimeError> {
     let mut dates = Vec::new();
-    for year in 0..=99 {
-        for month in 1..=12 {
-            for &day in GOOD_DATES[usize::from(month)] {
+    for month in 1..=12 {
+        for &day in GOOD_DATES[usize::from(month)] {
+            for year in 0..=99 {
                 dates.push(GameDate::try_new(year, month, day)?);
             }
         }
